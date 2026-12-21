@@ -70,3 +70,9 @@ test('two edits to one field report the live value as before, so the diff shows 
   ] as const;
   assert.deepEqual(patch([...ops])(fixture()).changes, [{ node: 'Notify', field: 'parameters.text', before: 'done', after: 'final' }]);
 });
+
+test('the dry-run diff lists removed lines before added ones and keeps shared lines as context', async () => {
+  const { lineDiff } = await import('../src/diff.ts');
+  assert.deepEqual(lineDiff('a\nb\nc', 'a\nB\nc'), ['@@ line 2', '- b', '+ B']);
+  assert.deepEqual(lineDiff('a\nb\nc\nd', 'a\nx\nc\ny'), ['@@ line 2', '- b', '+ x', '  c', '- d', '+ y']);
+});
